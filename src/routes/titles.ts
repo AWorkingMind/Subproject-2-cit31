@@ -2,16 +2,17 @@ import { Router } from "express";
 import { findPopularActors, findTitle, findTitleCredits, findTitles } from "../data/titles.js";
 import { NotFound } from "../middleware/errorHandler.js";
 import { toCreditDto, toTitleCollectionDto, toTitleDto } from "./dto.js";
-import { parseTconst, parseTitlePagination } from "../validation.js";
+import { parsePagination, parseTconst } from "../validation.js";
+import { paginationLinks } from "./pagination.js";
 
 const router = Router();
 
 router.get("/", async (req, res) => {
-    const { page, pageSize } = parseTitlePagination(req.query);
+    const { page, pageSize } = parsePagination(req.query);
 
-    const result = await findTitles(page);
+    const result = await findTitles(page, pageSize);
     const dto = toTitleCollectionDto(result.items, page, pageSize, result.hasNextPage);
-    res.status(200).json(dto);
+    res.status(200).json({ ...dto, ...paginationLinks(req, dto) });
 });
 
 router.get("/:tconst", async (req, res) => {

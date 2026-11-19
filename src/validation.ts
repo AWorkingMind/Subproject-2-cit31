@@ -1,6 +1,4 @@
 import { BadRequest } from "./middleware/errorHandler.js";
-import { TITLE_PAGE_SIZE } from "./data/titles.js";
-import { CO_PLAYERS_PAGE_SIZE, PEOPLE_PAGE_SIZE } from "./data/people.js";
 
 export function parseNconst(value: string): string {
     if (!/^nm[0-9]{7,8}$/.test(value)) {
@@ -53,26 +51,11 @@ export function parsePositiveInteger(value: unknown, fallback: number, name: str
     return parsed;
 }
 
-export function parseTitlePagination(query: { page?: unknown; pageSize?: unknown }) {
-    return parsePagination(query, TITLE_PAGE_SIZE);
-}
-
-export function parsePeoplePagination(query: { page?: unknown; pageSize?: unknown }) {
-    return parsePagination(query, PEOPLE_PAGE_SIZE);
-}
-
-export function parseCoPlayerPagination(query: { page?: unknown; pageSize?: unknown }) {
-    return parsePagination(query, CO_PLAYERS_PAGE_SIZE);
-}
-
-function parsePagination(query: { page?: unknown; pageSize?: unknown }, fixedPageSize: number) {
+export function parsePagination(query: { page?: unknown; pageSize?: unknown }) {
     const page = parsePositiveInteger(query.page, 1, "page");
-    const pageSize = parsePositiveInteger(query.pageSize, fixedPageSize, "pageSize");
-
-    if (pageSize !== fixedPageSize) {
-        throw new BadRequest(`pageSize is fixed at ${fixedPageSize}`);
-    }
-    if (!Number.isSafeInteger((page - 1) * pageSize)) {
+    const requestedPageSize = parsePositiveInteger(query.pageSize, 20, "pageSize");
+    const pageSize = requestedPageSize <= 100 ? requestedPageSize : 20;
+    if (!Number.isSafeInteger((page - 1) * pageSize) || page === Number.MAX_SAFE_INTEGER) {
         throw new BadRequest("Requested page is too large");
     }
 
