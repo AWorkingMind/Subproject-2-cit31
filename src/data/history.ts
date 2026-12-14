@@ -4,7 +4,7 @@ import type { Pagination } from "../types/Pagination.js";
 import type { SearchHistoryRow } from "../types/SearchHistoryRow.js";
 import type { RatingHistoryRow } from "../types/RatingHistoryRow.js";
 
-export function getSearchHistory(userId: number, pagination: Pagination) {
+export async function getSearchHistory(userId: number, pagination: Pagination) {
     return queryPage<SearchHistoryRow>(
         `SELECT * FROM get_search_history($1) ORDER BY searched_at DESC, search_id DESC`,
         [userId],
@@ -12,7 +12,7 @@ export function getSearchHistory(userId: number, pagination: Pagination) {
     );
 }
 
-export function getRatingHistory(userId: number, pagination: Pagination) {
+export async function getRatingHistory(userId: number, pagination: Pagination) {
     return queryPage<RatingHistoryRow>(
         `SELECT * FROM get_rating_history($1) ORDER BY rated_at DESC, rating_id DESC`,
         [userId],

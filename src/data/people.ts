@@ -56,7 +56,7 @@ export async function findPerson(nconst: string): Promise<PersonRow | undefined>
 }
 
 
-export function personSearch(searchString: string, pagination: Pagination) {
+export async function personSearch(searchString: string, pagination: Pagination) {
     return queryPage<PersonSearchRow>(
         `SELECT * FROM public.person_search($1) ORDER BY "primaryName", nconst`,
         [searchString],

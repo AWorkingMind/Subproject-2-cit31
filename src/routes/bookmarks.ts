@@ -62,9 +62,9 @@ bookmarksRouter.delete("/:bookmarkId", async (req, res, next) => {
         const bookmarkId = Number(req.params.bookmarkId);
         const userId = res.locals.userId;
 
-        if (!Number.isInteger(bookmarkId) || bookmarkId <= 0) {
-            throw new BadRequest("bookmark must be a positiv intiger");
-        }
+            if (!Number.isInteger(bookmarkId) || bookmarkId <= 0) {
+                throw new BadRequest("bookmark must be a positiv intiger");
+            }
 
         const deleted = await deleteBookmark(userId, bookmarkId);
 

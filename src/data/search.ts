@@ -6,7 +6,7 @@ import type { SimilarMovieRow } from "../types/SimilarMovieRow.js";
 import type { BestMatchSearchRow } from "../types/BestMatchSearchRow.js";
 import type { RelatedWordRow } from "../types/RelatedWordRow.js";
 
-export function structuredSearch(
+export async function structuredSearch(
     userId: number,
     filters: { title: string | null; plot: string | null; character: string | null; person: string | null },
     pagination: Pagination
@@ -18,7 +18,7 @@ export function structuredSearch(
     );
 }
 
-export function exactMatchSearch(words: string[], pagination: Pagination) {
+export async function exactMatchSearch(words: string[], pagination: Pagination) {
     return queryPage<SearchResultRow>(
         `SELECT * FROM public.exact_match_search($1) ORDER BY "primaryTitle", tconst`,
         [words],
@@ -26,7 +26,7 @@ export function exactMatchSearch(words: string[], pagination: Pagination) {
     );
 }
 
-export function bestMatchSearch(words: string[], pagination: Pagination) {
+export async function bestMatchSearch(words: string[], pagination: Pagination) {
     return queryPage<BestMatchSearchRow>(
         `SELECT * FROM public.best_match_search($1) ORDER BY matched_words DESC, "primaryTitle", tconst`,
         [words],
@@ -34,7 +34,7 @@ export function bestMatchSearch(words: string[], pagination: Pagination) {
     );
 }
 
-export function relatedWords(words: string[], limit: number, word: string | null, pagination: Pagination) {
+export async function relatedWords(words: string[], limit: number, word: string | null, pagination: Pagination) {
     return queryPage<RelatedWordRow>(
         `SELECT * FROM public.related_words($1, $2) WHERE ($3::text IS NULL OR word = $3) ORDER BY frequency DESC, word`,
         [words, limit, word],
@@ -44,7 +44,7 @@ export function relatedWords(words: string[], limit: number, word: string | null
 
 //her laver jeg en function ved navn "stringSearch" og anvender de korrekte værdier som parameter defineret i vores SQL funktioner
 //Denne fremgang gentager sig meget.
-export function stringSearch(userId: number | null, searchString: string, pagination: Pagination) {
+export async function stringSearch(userId: number | null, searchString: string, pagination: Pagination) {
     if (userId === null) {
         return queryPage<SearchResultRow>(
             `SELECT tconst, "primaryTitle"
@@ -63,7 +63,7 @@ export function stringSearch(userId: number | null, searchString: string, pagina
     );
 }
 
-export function weightedSearch(words: string[], pagination: Pagination) {
+export async function weightedSearch(words: string[], pagination: Pagination) {
     return queryPage<WeightedSearchRow>(
         `SELECT * FROM weighted_search($1) ORDER BY score DESC, "primaryTitle", tconst`,
         [words],
@@ -71,7 +71,7 @@ export function weightedSearch(words: string[], pagination: Pagination) {
     );
 }
 
-export function similarMovies(tconst: string, limit: number, pagination: Pagination) {
+export async function similarMovies(tconst: string, limit: number, pagination: Pagination) {
     return queryPage<SimilarMovieRow>(
         `SELECT * FROM similar_movies($1, $2) ORDER BY shared_genres DESC, "primaryTitle", tconst`,
         [tconst, limit],

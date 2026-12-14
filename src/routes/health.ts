@@ -10,8 +10,11 @@ router.get("/db", async (_req, res) => {
 
         res.status(200).json(result.rows[0]);
     } catch (error) {
+        console.log(error);
         throw new ServiceUnavailable("Database unavailable", {cause: error});
     }
 });
+
+
 
 export default router;

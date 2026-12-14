@@ -23,6 +23,7 @@ router.get("/", async (req, res) => {
 router.get("/search", async (req, res) => {
     const name = req.query.name;
     if (typeof name !== "string" || !name.trim()) throw new BadRequest("name must be a non-empty string");
+
     const pagination = parsePagination(req.query);
     const rows = await personSearch(name, pagination);
     res.json(toPage(req, rows.map(toPersonReference), pagination));

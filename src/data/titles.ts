@@ -5,7 +5,7 @@ import type { CreditDetailsRow } from "../types/CreditDetailsRow.js";
 import type { PopularActorRow } from "../types/PopularActorRow.js";
 import type { TitleDetailsRow } from "../types/TitleDetailsRow.js";
 
-export function findPopularActors(tconst: string, pagination: Pagination) {
+export async function findPopularActors(tconst: string, pagination: Pagination) {
     return queryPage<PopularActorRow>(
         `SELECT nconst, "primaryName", name_rating FROM public.popular_actors($1) ORDER BY name_rating DESC NULLS LAST, "primaryName", nconst`,
         [tconst],
@@ -13,7 +13,7 @@ export function findPopularActors(tconst: string, pagination: Pagination) {
     );
 }
 
-export function findTitleCredits(tconst: string, pagination: Pagination) {
+export async function findTitleCredits(tconst: string, pagination: Pagination) {
     return queryPage<CreditDetailsRow>(
         `SELECT c.*, p."primaryName"
          FROM public.credit AS c
