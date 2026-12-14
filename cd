@@ -1,0 +1,11 @@
+* [33m731f47b[m[33m ([m[1;36mHEAD -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Integrate Sigurd backend changes into main
+* [33ma90068d[m Flytter mine ændringer tilbage til min egen branch
+* [33m0ca146c[m lige en ændring
+*   [33me680ef6[m Merge pull request #1 from AWorkingMind/SandraKildemose
+[32m|[m[33m\[m  
+[32m|[m * [33mc9cc187[m Retter lidt i mine tests
+[32m|[m * [33md81929f[m Update TEST_RESULTS.md
+[32m|[m * [33mf94b36d[m Retter det sidste i mine tests
+[32m|[m * [33m02941ce[m Retter en fejl ved oprettelse af bruger
+[32m|[m * [33m2686a58[m Ændrer en fejl her
+[32m|[m * [33m86113b3[m Ændrer stavefejl
