@@ -48,6 +48,13 @@ export async function findTitle(tconst: string): Promise<TitleDetailsRow | undef
     return result.rows[0];
 }
 
-export function findTitles(pagination: Pagination) {
+export function findTitles(pagination: Pagination, ranking?: 'movie' | 'tv') {
+    if (ranking) {
+        const types = ranking === 'movie' ? ['movie'] : ['tvSeries', 'tvMiniSeries'];
+        return queryPage<TitleDetailsRow>(
+            `${titleDetailsQuery} WHERE tt.type = ANY($1::text[]) AND tr."averageRating" IS NOT NULL ORDER BY tr."averageRating" DESC, t.tconst`,
+            [types], pagination
+        );
+    }
     return queryPage<TitleDetailsRow>(`${titleDetailsQuery} ORDER BY t.tconst`, [], pagination);
 }
