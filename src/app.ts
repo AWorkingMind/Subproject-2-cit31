@@ -12,6 +12,7 @@ import ratingsRouter from './routes/ratings.js';
 import { searchRouter, wordSearchRouter } from './routes/search.js';
 import { bookmarksRouter } from './routes/bookmarks.js';
 import { historyRouter } from './routes/history.js';
+import genresRouter from "./routes/genre.js";
 
 export const app = express();
 
@@ -43,6 +44,7 @@ app.use(['/api/bookmarks', '/bookmarks'], bookmarksRouter);
 app.use(['/api/history', '/history'], historyRouter);
 app.use('/api/users', ratingsRouter);
 app.use('/api/users', usersRouter); // POST, GET, PATCH og DELETE
+app.use("/api/genres", genresRouter);
 
 app.use((_req, _res, next) => next(new ApiError(404, 'Route not found'))); // Ukendt endpoint
 app.use(errorHandler); // SKAL stå efter alle ruterne
