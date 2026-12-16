@@ -48,7 +48,18 @@ export async function findTitle(tconst: string): Promise<TitleDetailsRow | undef
     return result.rows[0];
 }
 
-export function findTitles(pagination: Pagination, ranking?: 'movie' | 'tv') {
+export function findTitles(pagination: Pagination, ranking?: 'movie' | 'tv' | 'trending') {
+    if (ranking === 'trending') {
+        return queryPage<TitleDetailsRow>(
+            `${titleDetailsQuery} JOIN (
+                SELECT tconst, count(*) AS rating_count FROM public.rating_history
+                WHERE rated_at >= NOW() - INTERVAL '7 days'
+                GROUP BY tconst ORDER BY rating_count DESC, tconst LIMIT 10
+            ) AS activity ON activity.tconst = t.tconst
+            ORDER BY activity.rating_count DESC, t.tconst`,
+            [], pagination
+        );
+    }
     if (ranking) {
         const types = ranking === 'movie' ? ['movie'] : ['tvSeries', 'tvMiniSeries'];
         return queryPage<TitleDetailsRow>(

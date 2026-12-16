@@ -12,7 +12,7 @@ const MAX_TITLE_PAGE_SIZE = 50;
 router.get("/", async (req, res) => {
     const pagination = parsePagination(req.query, DEFAULT_TITLE_PAGE_SIZE, MAX_TITLE_PAGE_SIZE);
     const ranking = req.query.ranking;
-    if (ranking !== undefined && ranking !== 'movie' && ranking !== 'tv') {
+    if (ranking !== undefined && ranking !== 'movie' && ranking !== 'tv' && ranking !== 'trending') {
         throw new BadRequest('Invalid title ranking');
     }
     const result = await findTitles(pagination, ranking);
