@@ -51,10 +51,22 @@ export function parsePositiveInteger(value: unknown, fallback: number, name: str
     return parsed;
 }
 
-export function parsePagination(query: { page?: unknown; pageSize?: unknown }) {
+export function parseWordFilter(value: unknown): string | null {
+    if (value === undefined) return null;
+    if (typeof value !== "string" || value.includes("\0")) {
+        throw new BadRequest("word must be a string");
+    }
+    return value;
+}
+
+export function parsePagination(
+    query: { page?: unknown; pageSize?: unknown },
+    defaultPageSize = 20,
+    maxPageSize = 100
+) {
     const page = parsePositiveInteger(query.page, 1, "page");
-    const requestedPageSize = parsePositiveInteger(query.pageSize, 20, "pageSize");
-    const pageSize = requestedPageSize <= 100 ? requestedPageSize : 20;
+    const requestedPageSize = parsePositiveInteger(query.pageSize, defaultPageSize, "pageSize");
+    const pageSize = requestedPageSize <= maxPageSize ? requestedPageSize : defaultPageSize;
     if (!Number.isSafeInteger((page - 1) * pageSize) || page === Number.MAX_SAFE_INTEGER) {
         throw new BadRequest("Requested page is too large");
     }
