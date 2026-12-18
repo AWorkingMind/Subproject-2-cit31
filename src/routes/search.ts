@@ -1,4 +1,5 @@
-import { requireAuth } from "../middleware/auth.js";
+import { hidesAdultContent } from "../services/users.js";
+import { optionalAuth, requireAuth } from "../middleware/auth.js";
 import { Router } from "express";
 import {
     bestMatchSearch, exactMatchSearch, relatedWords, stringSearch, structuredSearch, weightedSearch, similarMovies} from "../data/search.js";
@@ -21,15 +22,15 @@ function parseWords(value: unknown): string[] {
     return words;
 }
 
-wordSearchRouter.get("/exact", async (req, res) => {
+wordSearchRouter.get("/exact", optionalAuth, async (req, res) => {
     const pagination = parsePagination(req.query);
-    const rows = await exactMatchSearch(parseWords(req.query.words), pagination);
+    const rows = await exactMatchSearch(parseWords(req.query.words), pagination, await hidesAdultContent(res.locals.userId));
     res.json(toPage(req, rows, pagination, toTitleReference));
 });
 
-wordSearchRouter.get("/best", async (req, res) => {
+wordSearchRouter.get("/best", optionalAuth, async (req, res) => {
     const pagination = parsePagination(req.query);
-    const rows = await bestMatchSearch(parseWords(req.query.words), pagination);
+    const rows = await bestMatchSearch(parseWords(req.query.words), pagination, await hidesAdultContent(res.locals.userId));
     res.json(toPage(req, rows, pagination, toTitleReference));
 });
 
@@ -65,38 +66,42 @@ searchRouter.get("/structured", requireAuth, async (req, res) => {
 
     const pagination = parsePagination(req.query);
     res.set("Cache-Control", "no-store");
-    const rows = await structuredSearch(res.locals.userId, filters, pagination);
+    const rows = await structuredSearch(res.locals.userId, filters, pagination, await hidesAdultContent(res.locals.userId));
     res.json(toPage(req, rows, pagination, toTitleReference));
 });
 
-searchRouter.get("/titles", (req, res, next) => {
-    if (req.headers.authorization) requireAuth(req, res, next);
-    else next();
-}, async (req, res) => {
+searchRouter.get("/titles", optionalAuth, async (req, res) => {
     const searchString = req.query.title;
     if (typeof searchString !== "string" || searchString.trim() === "") {
         throw new BadRequest("title must be a non-empty string");
     }
 
     const pagination = parsePagination(req.query);
-    const results = await stringSearch(res.locals.userId ?? null, searchString, pagination);
+    const { suggestion } = req.query;
+    if (suggestion !== undefined && suggestion !== "true" && suggestion !== "false") {
+        throw new BadRequest("suggestion must be true or false");
+    }
+    // Suggestions use the account preference without saving a search history entry.
+    const hideAdult = await hidesAdultContent(res.locals.userId);
+    const historyUserId = suggestion === "true" ? null : res.locals.userId ?? null;
+    const results = await stringSearch(historyUserId, searchString, pagination, hideAdult);
     res.json(toPage(req, results, pagination, toTitleReference));
 });
 
-searchRouter.get("/weighted", async (req, res) => {
+searchRouter.get("/weighted", optionalAuth, async (req, res) => {
     const words = parseWords(req.query.words);
     const pagination = parsePagination(req.query);
-    const rows = await weightedSearch(words, pagination);
+    const rows = await weightedSearch(words, pagination, await hidesAdultContent(res.locals.userId));
     res.json(toPage(req, rows, pagination, toTitleReference));
 });
 
-searchRouter.get("/similar/:tconst", async (req, res) => {
+searchRouter.get<{ tconst: string }>("/similar/:tconst", optionalAuth, async (req, res) => {
     const tconst = parseTconst(req.params.tconst);
     const pagination = parsePagination(req.query);
     const limit = parsePositiveInteger(req.query.limit, MAX_DATABASE_LIMIT, "limit");
     if (limit > MAX_DATABASE_LIMIT) {
         throw new BadRequest("limit must be a positive PostgreSQL integer");
     }
-    const results = await similarMovies(tconst, limit, pagination);
+    const results = await similarMovies(tconst, limit, pagination, await hidesAdultContent(res.locals.userId));
     res.json(toPage(req, results, pagination, toTitleReference));
 });

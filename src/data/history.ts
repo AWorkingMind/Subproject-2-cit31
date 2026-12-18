@@ -1,3 +1,4 @@
+import { titleFilter } from "./titleVisibility.js";
 import { queryPage } from "./pagination.js";
 import { pool } from "../db.js";
 import type { Pagination } from "../types/Pagination.js";
@@ -12,9 +13,9 @@ export function getSearchHistory(userId: number, pagination: Pagination) {
     );
 }
 
-export function getRatingHistory(userId: number, pagination: Pagination) {
+export function getRatingHistory(userId: number, pagination: Pagination, hideAdult: boolean) {
     return queryPage<RatingHistoryRow>(
-        `SELECT * FROM get_rating_history($1) ORDER BY rated_at DESC, rating_id DESC`,
+        `SELECT * FROM get_rating_history($1)${titleFilter(hideAdult)} ORDER BY rated_at DESC, rating_id DESC`,
         [userId],
         pagination
     );
@@ -28,9 +29,9 @@ export async function findSearchHistoryEntry(userId: number, searchId: number) {
     return result.rows[0];
 }
 
-export async function findRatingHistoryEntry(userId: number, ratingId: number) {
+export async function findRatingHistoryEntry(userId: number, ratingId: number, hideAdult: boolean) {
     const result = await pool.query<RatingHistoryRow>(
-        "SELECT * FROM get_rating_history($1) WHERE rating_id = $2::bigint",
+        `SELECT * FROM (SELECT * FROM get_rating_history($1)${titleFilter(hideAdult)}) visible WHERE rating_id = $2::bigint`,
         [userId, ratingId]
     );
     return result.rows[0];

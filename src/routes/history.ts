@@ -1,3 +1,4 @@
+import { hidesAdultContent } from "../services/users.js";
 import { requireAuth } from "../middleware/auth.js";
 import { Router } from "express";
 import { findSearchHistoryEntry, findRatingHistoryEntry, getSearchHistory, getRatingHistory } from "../data/history.js";
@@ -17,7 +18,7 @@ historyRouter.get("/search", async (req, res) => {
 
 historyRouter.get("/ratings", async (req, res) => {
     const pagination = parsePagination(req.query);
-    const rows = await getRatingHistory(res.locals.userId, pagination);
+    const rows = await getRatingHistory(res.locals.userId, pagination, await hidesAdultContent(res.locals.userId));
     res.json(toPage(req, rows, pagination, toRatingHistoryDto));
 });
 
@@ -30,7 +31,7 @@ historyRouter.get("/search/:searchId", async (req, res) => {
 
 historyRouter.get("/ratings/:ratingId", async (req, res) => {
     const id = parsePositiveInteger(req.params.ratingId, 0, "ratingId");
-    const entry = await findRatingHistoryEntry(res.locals.userId, id);
+    const entry = await findRatingHistoryEntry(res.locals.userId, id, await hidesAdultContent(res.locals.userId));
     if (!entry) throw new NotFound("Rating history entry not found");
     res.json(toRatingHistoryDto(entry));
 });

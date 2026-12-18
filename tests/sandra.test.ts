@@ -23,10 +23,11 @@ describe('Person 3', () => {
   });
 
   it('bruger-DTO indeholder URIer, men aldrig password-hash', () => {
-    const result = userDto({ user_id: 7, username: 'sandra' });
+    const result = userDto({ user_id: 7, username: 'sandra', hide_adult_content: true });
     expect(result).toEqual({
       uri: '/api/users/7',
       username: 'sandra',
+      hideAdultContent: true,
       bookmarksUri: '/api/bookmarks',
       searchHistoryUri: '/api/history/search',
       ratingHistoryUri: '/api/history/ratings'

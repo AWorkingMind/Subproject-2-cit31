@@ -1,4 +1,5 @@
 import { pool } from "../db.js";
+import { titleFilter } from "./titleVisibility.js";
 import { queryPage } from "./pagination.js";
 import type { Pagination } from "../types/Pagination.js";
 import type { BookmarkTitleRow } from "../types/BookmarkTitleRow.js";
@@ -25,16 +26,16 @@ export async function bookmarkPerson(userId: number, nconst: string): Promise<nu
     if (!row) throw new Error("bookmark_person returned no result");
     return row.bookmark_person;
 }
-export function getBookmarks(userId: number, pagination: Pagination) {
+export function getBookmarks(userId: number, pagination: Pagination, hideAdult: boolean) {
     return queryPage<BookmarkRow>(
-        `SELECT * FROM get_bookmarks($1) ORDER BY created_at DESC, bookmark_id DESC`,
+        `SELECT * FROM get_bookmarks($1)${titleFilter(hideAdult)} ORDER BY created_at DESC, bookmark_id DESC`,
         [userId],
         pagination
     );
 }
-export async function findBookmark(userId: number, bookmarkId: number) {
+export async function findBookmark(userId: number, bookmarkId: number, hideAdult: boolean) {
     const result = await pool.query<BookmarkRow>(
-        "SELECT * FROM get_bookmarks($1) WHERE bookmark_id = $2::bigint",
+        `SELECT * FROM (SELECT * FROM get_bookmarks($1)${titleFilter(hideAdult)}) visible WHERE bookmark_id = $2::bigint`,
         [userId, bookmarkId]
     );
     return result.rows[0];

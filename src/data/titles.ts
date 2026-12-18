@@ -48,6 +48,7 @@ export async function findTitle(tconst: string): Promise<TitleDetailsRow | undef
     return result.rows[0];
 }
 
-export function findTitles(pagination: Pagination) {
-    return queryPage<TitleDetailsRow>(`${titleDetailsQuery} ORDER BY t.tconst`, [], pagination);
+export function findTitles(pagination: Pagination, hideAdult: boolean) {
+    const filter = hideAdult ? 'WHERE t."isAdult" IS NOT TRUE' : '';
+    return queryPage<TitleDetailsRow>(`${titleDetailsQuery} ${filter} ORDER BY t.tconst`, [], pagination);
 }

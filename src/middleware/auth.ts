@@ -2,6 +2,14 @@ import type { Request, Response, NextFunction } from 'express';
 import { verifyToken } from '../auth/tokens.js';
 import { ApiError } from './errorHandler.js';
 
+// Guests can browse. A supplied credential must still pass normal validation.
+export function optionalAuth(req: Request, res: Response, next: NextFunction): void {
+  res.vary('Authorization');
+  if (req.headers.authorization === undefined) return next();
+  res.set('Cache-Control', 'private, no-store');
+  requireAuth(req, res, next);
+}
+
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const header = req.headers.authorization; // Finder Authorization-headeren
   if (!header?.startsWith('Bearer ')) {

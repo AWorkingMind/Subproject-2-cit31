@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { register } from '../services/auth.js';
-import { getUser, updateUsername, removeUser, userDto } from '../services/users.js';
+import type { UserChanges } from '../types/User.js';
+import { getUser, updateUser, removeUser } from '../services/users.js';
 import { requireAuth, requireOwnUser } from '../middleware/auth.js';
 import { ApiError } from '../middleware/errorHandler.js';
 
@@ -23,7 +24,7 @@ usersRouter.post('/', async (req, res, next) => {
       throw new ApiError(400, 'Username and password (8-72 bytes) are required');
     }
     const id = await register(username.trim(), password); // Gemmer ny bruger med hash
-    const result = userDto({ user_id: id, username: username.trim() });
+    const result = await getUser(id);
     res.status(201).location(result.uri).json(result);
   } catch (error) {
     next(error);
@@ -40,8 +41,21 @@ usersRouter.get('/:id', async (req, res, next) => {
 
 usersRouter.patch('/:id', async (req, res, next) => {
   try {
-    if (!validUsername(req.body?.username)) throw new ApiError(400, 'Invalid username');
-    res.json(await updateUsername(Number(req.params.id), req.body.username.trim()));
+    const { username, hideAdultContent } = req.body ?? {};
+    if (username === undefined && hideAdultContent === undefined) {
+      throw new ApiError(400, 'Provide username or hideAdultContent');
+    }
+
+    const changes: UserChanges = {};
+    if (username !== undefined) {
+      if (!validUsername(username)) throw new ApiError(400, 'Invalid username');
+      changes.username = username.trim();
+    }
+    if (hideAdultContent !== undefined) {
+      if (typeof hideAdultContent !== 'boolean') throw new ApiError(400, 'hideAdultContent must be a boolean');
+      changes.hideAdultContent = hideAdultContent;
+    }
+    res.json(await updateUser(Number(req.params.id), changes));
   } catch (error) { next(error); }
 });
 
