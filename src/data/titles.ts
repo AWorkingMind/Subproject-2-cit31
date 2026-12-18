@@ -48,6 +48,40 @@ export async function findTitle(tconst: string): Promise<TitleDetailsRow | undef
     return result.rows[0];
 }
 
-export function findTitles(pagination: Pagination) {
+export function findTitles(pagination: Pagination, ranking?: 'movie' | 'tv' | 'trending') {
+    if (ranking === 'trending') {
+        return queryPage<TitleDetailsRow>(
+            `${titleDetailsQuery} JOIN (
+                SELECT tconst, count(*) AS rating_count FROM public.rating_history
+                WHERE rated_at >= NOW() - INTERVAL '7 days'
+                GROUP BY tconst ORDER BY rating_count DESC, tconst LIMIT 10
+            ) AS activity ON activity.tconst = t.tconst
+            ORDER BY activity.rating_count DESC, t.tconst`,
+            [], pagination
+        );
+    }
+    if (ranking) {
+        const types = ranking === 'movie' ? ['movie'] : ['tvSeries', 'tvMiniSeries'];
+        return queryPage<TitleDetailsRow>(
+            `${titleDetailsQuery} WHERE tt.type = ANY($1::text[]) AND tr."averageRating" IS NOT NULL ORDER BY tr."averageRating" DESC, t.tconst`,
+            [types], pagination
+        );
+    }
     return queryPage<TitleDetailsRow>(`${titleDetailsQuery} ORDER BY t.tconst`, [], pagination);
+}
+
+type EpisodeDetailsRow = TitleDetailsRow & {
+    seasonNumber: number | null;
+    episodeNumber: number | null;
+};
+
+export async function findTitleEpisodes(tconst: string): Promise<EpisodeDetailsRow[]> {
+    const result = await pool.query<EpisodeDetailsRow>(
+        `${titleDetailsQuery.replace('SELECT t.*,', 'SELECT t.*, e."seasonNumber", e."episodeNumber",')}
+         JOIN public.title_episode AS e ON e.tconst = t.tconst
+         WHERE e.parenttconst = $1
+         ORDER BY e."seasonNumber" NULLS LAST, e."episodeNumber" NULLS LAST, e.tconst`,
+        [tconst]
+    );
+    return result.rows;
 }

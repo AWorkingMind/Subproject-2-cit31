@@ -1,3 +1,4 @@
+import { genresRouter } from './routes/genres.js';
 import express from 'express';
 import cors from 'cors';
 import { authRouter } from './routes/auth.js';
@@ -35,6 +36,7 @@ app.use((err: unknown, _req: express.Request, _res: express.Response, next: expr
 
 app.use('/api/auth', authRouter); // POST /api/auth/login
 app.use('/api/health', healthRouter);
+app.use('/api/genres', genresRouter);
 app.use('/api/titles', titlesRouter);
 app.use(['/api/people', '/people'], peopleRouter);
 app.use(['/api/search', '/search'], searchRouter);
